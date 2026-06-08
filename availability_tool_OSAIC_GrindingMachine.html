@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Availability Assessment Tool – OSAIC Glass Grinding Machine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0b0f14;
+    --surface:  #111822;
+    --card:     #16202e;
+    --border:   #1e2d40;
+    --accent:   #00c2ff;
+    --accent2:  #ff6b2b;
+    --green:    #00e07a;
+    --yellow:   #ffd740;
+    --red:      #ff4b4b;
+    --text:     #d4e3f0;
+    --muted:    #5a7a96;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0d1a28 0%, #0b1520 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 22px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .logo-box {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700; font-size: 18px; color: #000;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.55rem; font-weight: 700; color: #fff;
+    letter-spacing: 0.04em;
+  }
+  header p { font-size: 0.78rem; color: var(--muted); margin-top: 2px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  /* ── LAYOUT ── */
+  .wrapper { max-width: 1100px; margin: 0 auto; padding: 36px 24px 60px; }
+
+  /* ── SYSTEM INFO BANNER ── */
+  .info-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent2);
+    border-radius: 6px;
+    padding: 18px 24px;
+    margin-bottom: 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .info-item label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); display: block; margin-bottom: 4px; }
+  .info-item span { font-family: 'Rajdhani', sans-serif; font-size: 1.05rem; font-weight: 600; color: var(--text); }
+
+  /* ── GRID ── */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width:760px){ .grid { grid-template-columns: 1fr; } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+  }
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 22px;
+  }
+
+  /* ── INPUTS ── */
+  .field { margin-bottom: 20px; }
+  .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.07em; }
+  .field input[type=number] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.1rem;
+    padding: 12px 16px;
+    border-radius: 6px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input[type=number]:focus { border-color: var(--accent); }
+  .field .unit { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  .field input[type=range] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+
+  .btn-calc {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none; border-radius: 6px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 6px;
+  }
+  .btn-calc:hover { opacity: 0.88; }
+  .btn-calc:active { transform: scale(0.98); }
+
+  .reset-link {
+    display: block; text-align: center; margin-top: 10px;
+    font-size: 0.78rem; color: var(--muted); cursor: pointer;
+    text-decoration: underline;
+  }
+  .reset-link:hover { color: var(--text); }
+
+  /* ── GAUGE ── */
+  .gauge-wrap { text-align: center; margin-bottom: 20px; }
+  svg.gauge { overflow: visible; }
+
+  /* ── RESULT METRICS ── */
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .metric {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .metric .m-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 6px; }
+  .metric .m-val { font-family: 'IBM Plex Mono', monospace; font-size: 1.3rem; font-weight: 500; }
+
+  /* ── FORMULA BOX ── */
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+
+  /* ── INTERPRETATION ── */
+  .interp {
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-top: 14px;
+    border-left: 3px solid;
+  }
+  .interp.good   { background: rgba(0,224,122,0.08); border-color: var(--green); color: var(--green); }
+  .interp.warn   { background: rgba(255,215,64,0.08); border-color: var(--yellow); color: var(--yellow); }
+  .interp.bad    { background: rgba(255,75,75,0.08); border-color: var(--red); color: var(--red); }
+
+  /* ── RECOMMENDATION TABLE ── */
+  .rec-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 12px; }
+  .rec-table th { background: var(--bg); color: var(--muted); text-align: left; padding: 8px 12px; font-weight: 500; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.08em; border-bottom: 1px solid var(--border); }
+  .rec-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .rec-table tr:last-child td { border-bottom: none; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; }
+  .tag-high { background: rgba(255,75,75,0.15); color: var(--red); }
+  .tag-med  { background: rgba(255,215,64,0.15); color: var(--yellow); }
+  .tag-low  { background: rgba(0,224,122,0.12); color: var(--green); }
+
+  /* ── HISTORY LOG ── */
+  .log-wrap { margin-top: 24px; }
+  .log-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 10px; }
+  .log-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; margin-bottom: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; }
+  .log-row .log-avail { font-weight: 600; }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; padding: 20px; font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--border); }
+
+  .placeholder-msg { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 40px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-box">IE</div>
+  <div>
+    <h1>AI-Assisted Availability Assessment Tool</h1>
+    <p>IE 490 – Maintenance Engineering · OSAIC Factory · Glass Grinding Machine (Station 2)</p>
+  </div>
+</header>
+
+<div class="wrapper">
+
+  <!-- System info banner -->
+  <div class="info-banner">
+    <div class="info-item">
+      <label>Selected System</label>
+      <span>Glass Grinding Machine</span>
+    </div>
+    <div class="info-item">
+      <label>Station</label>
+      <span>Station 2 – OSAIC Factory</span>
+    </div>
+    <div class="info-item">
+      <label>Cycle Time</label>
+      <span>~3 hrs per grinding cycle</span>
+    </div>
+    <div class="info-item">
+      <label>Operation</label>
+      <span>Continuous (2 shifts/day)</span>
+    </div>
+    <div class="info-item">
+      <label>Assessment Model</label>
+      <span>A = MTBF / (MTBF + MTTR)</span>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- LEFT: Inputs -->
+    <div>
+      <div class="card">
+        <div class="card-title">⚙ Reliability Parameters</div>
+
+        <div class="field">
+          <label>Mean Time Between Failures (MTBF)</label>
+          <input type="number" id="mtbf" value="120" min="0.1" step="0.5">
+          <div class="unit">hours — average operating time between consecutive failures</div>
+        </div>
+
+        <div class="field">
+          <label>Mean Time To Repair (MTTR)</label>
+          <input type="number" id="mttr" value="4.5" min="0.1" step="0.5">
+          <div class="unit">hours — average time to restore the machine after a failure</div>
+        </div>
+
+        <div class="field">
+          <label>Operating Hours per Day: <span id="ophLabel">16</span> hrs</label>
+          <input type="range" id="oph" min="8" max="24" value="16" step="1" oninput="document.getElementById('ophLabel').textContent=this.value">
+          <div class="unit">used for daily downtime estimation</div>
+        </div>
+
+        <div class="field">
+          <label>Planned Maintenance Hours per Month</label>
+          <input type="number" id="pm_hours" value="8" min="0" step="0.5">
+          <div class="unit">hours — scheduled preventive maintenance</div>
+        </div>
+
+        <button class="btn-calc" onclick="calculate()">▶ Calculate Availability</button>
+        <span class="reset-link" onclick="resetDefaults()">↺ Reset to machine defaults</span>
+      </div>
+
+      <!-- Log -->
+      <div class="log-wrap">
+        <div class="log-title">📋 Calculation History</div>
+        <div id="log"><div class="placeholder-msg">— No calculations yet —</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div>
+      <div class="card">
+        <div class="card-title">📊 Availability Results</div>
+
+        <div class="gauge-wrap">
+          <svg class="gauge" viewBox="0 0 260 160" width="280" height="170">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%"   stop-color="#ff4b4b"/>
+                <stop offset="50%"  stop-color="#ffd740"/>
+                <stop offset="100%" stop-color="#00e07a"/>
+              </linearGradient>
+            </defs>
+            <!-- Track -->
+            <path d="M 30 140 A 100 100 0 0 1 230 140" fill="none" stroke="#1e2d40" stroke-width="18" stroke-linecap="round"/>
+            <!-- Coloured arc -->
+            <path id="gaugeArc" d="M 30 140 A 100 100 0 0 1 230 140" fill="none" stroke="url(#gaugeGrad)" stroke-width="18" stroke-linecap="round"
+                  stroke-dasharray="314" stroke-dashoffset="314" style="transition:stroke-dashoffset 0.8s ease"/>
+            <!-- Needle -->
+            <line id="needle" x1="130" y1="140" x2="130" y2="55" stroke="#00c2ff" stroke-width="3" stroke-linecap="round"
+                  transform-origin="130 140" style="transition:transform 0.8s ease; transform:rotate(-90deg)"/>
+            <circle cx="130" cy="140" r="7" fill="#00c2ff"/>
+            <!-- Labels -->
+            <text x="25" y="158" fill="#5a7a96" font-size="10" font-family="IBM Plex Mono">0%</text>
+            <text x="107" y="32" fill="#5a7a96" font-size="10" font-family="IBM Plex Mono">50%</text>
+            <text x="222" y="158" fill="#5a7a96" font-size="10" font-family="IBM Plex Mono">100%</text>
+            <!-- Value -->
+            <text id="gaugeText" x="130" y="118" text-anchor="middle" fill="#d4e3f0"
+                  font-family="Rajdhani, sans-serif" font-size="32" font-weight="700">—</text>
+            <text x="130" y="133" text-anchor="middle" fill="#5a7a96" font-family="IBM Plex Sans, sans-serif" font-size="10">AVAILABILITY</text>
+          </svg>
+        </div>
+
+        <div class="formula-box" id="formulaBox">
+          A = MTBF / (MTBF + MTTR)
+        </div>
+
+        <div class="metrics" id="metricsBox">
+          <div class="metric"><div class="m-label">Availability (A)</div><div class="m-val" id="m_avail" style="color:var(--accent)">—</div></div>
+          <div class="metric"><div class="m-label">Unavailability</div><div class="m-val" id="m_unavail" style="color:var(--accent2)">—</div></div>
+          <div class="metric"><div class="m-label">Est. Downtime / Day</div><div class="m-val" id="m_dt_day" style="color:var(--yellow)">—</div></div>
+          <div class="metric"><div class="m-label">Est. Downtime / Month</div><div class="m-val" id="m_dt_mo" style="color:var(--yellow)">—</div></div>
+          <div class="metric"><div class="m-label">Failures / Month</div><div class="m-val" id="m_fail_mo" style="color:var(--red)">—</div></div>
+          <div class="metric"><div class="m-label">Uptime / Month</div><div class="m-val" id="m_up_mo" style="color:var(--green)">—</div></div>
+        </div>
+
+        <div id="interpBox"></div>
+      </div>
+
+      <!-- Recommendations -->
+      <div class="card" style="margin-top:24px">
+        <div class="card-title">💡 Maintenance Recommendations</div>
+        <div id="recBox"><div class="placeholder-msg">Run a calculation to see recommendations.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  IE 490 – Maintenance Engineering Lab Assignment · King Saud University · Industrial Engineering Dept.<br>
+  System: Glass Grinding Machine, Station 2 – OSAIC Factory · Tool developed with AI assistance (Claude by Anthropic)
+</footer>
+
+<script>
+const logHistory = [];
+
+function resetDefaults() {
+  document.getElementById('mtbf').value = 120;
+  document.getElementById('mttr').value = 4.5;
+  document.getElementById('oph').value  = 16;
+  document.getElementById('ophLabel').textContent = '16';
+  document.getElementById('pm_hours').value = 8;
+}
+
+function setGauge(pct) {
+  // Arc total length for a 180° arc with r=100: π*100 ≈ 314
+  const arc = document.getElementById('gaugeArc');
+  const needle = document.getElementById('needle');
+  const gaugeText = document.getElementById('gaugeText');
+  const total = 314;
+  const filled = total * pct;
+  arc.setAttribute('stroke-dashoffset', total - filled);
+  // Needle angle: 0% = -90deg, 100% = +90deg
+  const angle = -90 + pct * 180;
+  needle.style.transform = `rotate(${angle}deg)`;
+  gaugeText.textContent = (pct * 100).toFixed(2) + '%';
+}
+
+function getColor(pct) {
+  if (pct >= 0.90) return 'var(--green)';
+  if (pct >= 0.75) return 'var(--yellow)';
+  return 'var(--red)';
+}
+
+function calculate() {
+  const mtbf = parseFloat(document.getElementById('mtbf').value);
+  const mttr = parseFloat(document.getElementById('mttr').value);
+  const oph  = parseFloat(document.getElementById('oph').value);
+  const pm   = parseFloat(document.getElementById('pm_hours').value);
+
+  if (isNaN(mtbf) || isNaN(mttr) || mtbf <= 0 || mttr <= 0) {
+    alert('Please enter valid positive values for MTBF and MTTR.');
+    return;
+  }
+
+  const A = mtbf / (mtbf + mttr);
+  const U = 1 - A;
+  const dtDay = U * oph;
+  const hoursMonth = oph * 30;
+  const dtMonth = U * hoursMonth + pm;
+  const upMonth = hoursMonth - U * hoursMonth;
+  const failMonth = hoursMonth / (mtbf + mttr);
+
+  // Update gauge
+  setGauge(A);
+  document.getElementById('gaugeText').style.fill = getColor(A);
+
+  // Formula box
+  document.getElementById('formulaBox').innerHTML =
+    `A = ${mtbf} / (${mtbf} + ${mttr}) = <strong style="color:var(--accent)">${(A*100).toFixed(4)}%</strong>`;
+
+  // Metrics
+  document.getElementById('m_avail').textContent  = (A*100).toFixed(4) + '%';
+  document.getElementById('m_unavail').textContent = (U*100).toFixed(4) + '%';
+  document.getElementById('m_dt_day').textContent  = dtDay.toFixed(2) + ' hrs';
+  document.getElementById('m_dt_mo').textContent   = dtMonth.toFixed(1) + ' hrs';
+  document.getElementById('m_fail_mo').textContent = failMonth.toFixed(2) + ' failures';
+  document.getElementById('m_up_mo').textContent   = upMonth.toFixed(1) + ' hrs';
+
+  const color = getColor(A);
+
+  // Interpretation
+  let interpClass, interpMsg;
+  if (A >= 0.95) {
+    interpClass = 'good';
+    interpMsg = `✅ EXCELLENT — Availability of ${(A*100).toFixed(2)}% is world-class for an industrial grinding machine. The machine exceeds the industry benchmark of 90%. Continue current preventive maintenance schedule and monitor for bearing wear.`;
+  } else if (A >= 0.85) {
+    interpClass = 'good';
+    interpMsg = `✅ ACCEPTABLE — Availability of ${(A*100).toFixed(2)}% meets industry standards. Minor improvements to repair procedures or spare-parts inventory could push this above 95%.`;
+  } else if (A >= 0.75) {
+    interpClass = 'warn';
+    interpMsg = `⚠️ MARGINAL — Availability of ${(A*100).toFixed(2)}% is below the 85% benchmark for continuous production equipment. Review MTTR reduction strategies and increase preventive maintenance frequency.`;
+  } else {
+    interpClass = 'bad';
+    interpMsg = `❌ CRITICAL — Availability of ${(A*100).toFixed(2)}% is unacceptable. The machine is a major production bottleneck. Immediate action required: increase spare parts stock, reduce MTTR through technician training, and consider condition-based monitoring.`;
+  }
+  document.getElementById('interpBox').innerHTML = `<div class="interp ${interpClass}">${interpMsg}</div>`;
+
+  // Recommendations
+  const recs = getRecommendations(A, mtbf, mttr);
+  let recHtml = `<table class="rec-table">
+    <thead><tr><th>Priority</th><th>Action</th><th>Expected Impact</th></tr></thead><tbody>`;
+  recs.forEach(r => {
+    recHtml += `<tr><td><span class="tag tag-${r.p}">${r.p.toUpperCase()}</span></td><td>${r.action}</td><td>${r.impact}</td></tr>`;
+  });
+  recHtml += '</tbody></table>';
+  document.getElementById('recBox').innerHTML = recHtml;
+
+  // Log
+  logHistory.unshift({ mtbf, mttr, A, ts: new Date().toLocaleTimeString() });
+  if (logHistory.length > 6) logHistory.pop();
+  renderLog();
+}
+
+function getRecommendations(A, mtbf, mttr) {
+  const recs = [];
+  if (mttr > 6) recs.push({ p: 'high', action: 'Establish a critical spare parts kit on-site (bearings, belts, seals) to reduce repair waiting time.', impact: 'Reduce MTTR by 30–50%' });
+  if (mtbf < 80) recs.push({ p: 'high', action: 'Implement a weekly vibration and temperature monitoring program on rotating drums.', impact: 'Increase MTBF by 20–40%' });
+  if (A < 0.9) recs.push({ p: 'high', action: 'Schedule preventive replacement of limestone and drum linings every 100 operating hours.', impact: 'Prevent unplanned breakdowns' });
+  recs.push({ p: 'med', action: 'Conduct bi-weekly lubrication of drum shaft bearings and inspect seals for wear.', impact: 'Extend MTBF by 10–15%' });
+  recs.push({ p: 'med', action: 'Train maintenance technicians on drum alignment procedures to speed up repairs.', impact: 'Reduce MTTR by 15–25%' });
+  if (A >= 0.95) recs.push({ p: 'low', action: 'Continue current PM schedule. Consider predictive maintenance (acoustic emission sensors) for next upgrade cycle.', impact: 'Maintain high availability' });
+  else recs.push({ p: 'low', action: 'Investigate root causes of failures using FMEA to prioritize long-term design improvements.', impact: 'Systematic MTBF improvement' });
+  return recs;
+}
+
+function renderLog() {
+  if (!logHistory.length) { document.getElementById('log').innerHTML = '<div class="placeholder-msg">— No calculations yet —</div>'; return; }
+  let html = '';
+  logHistory.forEach((r, i) => {
+    const col = getColor(r.A);
+    html += `<div class="log-row">
+      <span>${r.ts}</span>
+      <span>MTBF=${r.mtbf}h | MTTR=${r.mttr}h</span>
+      <span class="log-avail" style="color:${col}">${(r.A*100).toFixed(2)}%</span>
+    </div>`;
+  });
+  document.getElementById('log').innerHTML = html;
+}
+
+// Run once on load with defaults
+window.onload = () => { calculate(); };
+</script>
+</body>
+</html>
